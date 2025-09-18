@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Book Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .form-table td {
+            padding: 4px 8px;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/">BookStore</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false"
+                aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/showNewBookForm}">Add Book</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/books/audit">Audit Logs</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <h2 class="mb-4 text-center">Book List</h2>
+
+    <table class="table table-striped table-bordered">
+        <thead class="table-dark">
+        <tr>
+            <th>Title</th>
+            <th>Author</th>
+            <th>Price</th>
+            <th>Category</th>
+            <th>Created By</th>
+            <th>Last Modified By</th>
+            <th>Last Modified Date</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="book : ${listBooks}">
+            <td th:text="${book.title}">Title</td>
+            <td th:text="${book.author}">Author</td>
+            <td th:text="${book.price}">Price</td>
+            <td th:text="${book.category?.name}">Category</td>
+            <td th:text="${book.createdBy}">CreatedBy</td>
+            <td th:text="${book.lastModifiedBy}">ModifiedBy</td>
+            <td th:text="${@dateUtil.format(book.lastModifiedDate)}">Date</td>
+            <td>
+                <a th:href="@{'/showFormForUpdate/' + ${book.id}}" class="btn btn-sm btn-primary">Edit</a>
+                <a th:href="@{/deleteBook/{id}(id=${book.id})}"
+                   class="btn btn-danger"
+                   onclick="return confirm('Are you sure you want to delete this book?');">
+                    Delete
+                </a>
+
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div class="text-center mb-4">
+        <a class="nav-link" th:href="@{/showNewBookForm}">Add Book</a>
+        <button class="btn btn-warning ms-2" onclick="addBookRow()">Add Multiple Books</button>
+    </div>
+
+    <form method="post" action="/saveBooksBatch">
+        <table class="table table-bordered form-table d-none" id="batchTable">
+            <thead class="table-secondary">
+            <tr>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Price</th>
+                <th>Category ID</th>
+                <th>Remove</th>
+            </tr>
+            </thead>
+            <tbody id="batchBody">
+            </tbody>
+        </table>
+
+        <div class="text-end d-none" id="saveBatchBtn">
+            <button type="submit" class="btn btn-primary">Save All Books</button>
+        </div>
+    </form>
+
+    <!-- login.html (within the <body>) -->
+    <div th:if="${param.error}" class="alert alert-danger">
+        Invalid username or password.
+    </div>
+    <div th:if="${param.logout}" class="alert alert-success">
+        You have been logged out.
+    </div>
+
+</div>
+
+<footer class="footer bg-dark text-white text-center py-3 mt-4">
+    <div class="container">
+        <span>&copy; 2025 BookStore App</span>
+    </div>
+</footer>
+
+<script>
+    let counter = 0;
+
+    function addBookRow() {
+        const table = document.getElementById('batchTable');
+        const tbody = document.getElementById('batchBody');
+        const saveBtn = document.getElementById('saveBatchBtn');
+
+        table.classList.remove('d-none');
+        saveBtn.classList.remove('d-none');
+
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td><input type="text" name="books[${counter}].title" class="form-control" required></td>
+            <td><input type="text" name="books[${counter}].author" class="form-control" required></td>
+            <td><input type="number" name="books[${counter}].price" class="form-control" step="0.01" required></td>
+            <td><input type="number" name="books[${counter}].category.id" class="form-control" required></td>
+            <td><button type="button" class="btn btn-danger btn-sm" onclick="this.closest('tr').remove()">X</button></td>
+        `;
+        tbody.appendChild(row);
+        counter++;
+    }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
